@@ -32,7 +32,7 @@ The full list is in `CLAUDE.md`. Highlights:
 - **300-line hard cap** on every file. Split into components, modules, or stylesheets when you cross it.
 - **No inline `<script>`** for anything beyond JSON-LD or small JSON data carriers. Put logic in `src/scripts/<area>/*.ts`.
 - Every animation must respect `prefers-reduced-motion`.
-- Security headers live in **both** `vercel.json` (served at the edge) and `next.config.ts` (`headers()`, used when Next serves directly). Update both when adding a new third-party host.
+- Security headers live in `next.config.ts` `headers()`; Amplify applies them at the edge. Update the CSP there when adding a new third-party host.
 - Run `pnpm format` before opening a PR - Prettier config is enforced in CI.
 
 ## License

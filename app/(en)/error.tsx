@@ -21,7 +21,7 @@ export default function Error({
   reset: () => void
 }) {
   useEffect(() => {
-    // Vercel captures this from the function logs, and `digest` is the id that
+    // Amplify captures this in the runtime logs, and `digest` is the id that
     // ties the pretty page a visitor saw to the stack trace we can read.
     console.error('[render error]', error.digest ?? '(no digest)', error)
   }, [error])

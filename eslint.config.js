@@ -14,7 +14,7 @@ export default tseslint.config(
       'public/',
       'playwright-report/',
       'test-results/',
-      '.vercel/',
+      '.amplify/',
       // Snapshot of the reverted hero-brain work, kept for reference only. It
       // is gitignored and never built, and its modules import siblings that no
       // longer exist, so linting it only produces noise.

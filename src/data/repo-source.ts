@@ -8,8 +8,8 @@
 // megabyte of HTML) and means the viewer follows the repository instead of a
 // snapshot of it.
 //
-// The ref is the DEPLOYED COMMIT, not the branch head. Vercel exposes it as
-// VERCEL_GIT_COMMIT_SHA, and using it means /dev shows the code that is
+// The ref is the DEPLOYED COMMIT, not the branch head. next.config.ts inlines
+// it as BUILD_COMMIT_SHA at build time, and using it means /dev shows the code that is
 // actually running the page you are looking at. Falling back to the default
 // branch keeps local development working, where that variable is absent.
 
@@ -21,7 +21,7 @@ export const REPO_NAME = 'personal-site'
 export const projectRoot = process.cwd()
 
 export function repoRef(): string {
-  const sha = process.env.VERCEL_GIT_COMMIT_SHA
+  const sha = process.env.BUILD_COMMIT_SHA
   return sha && /^[0-9a-f]{7,40}$/i.test(sha) ? sha : 'main'
 }
 

@@ -10,8 +10,8 @@ const GLOBAL_DAILY_LIMIT = 1000
 
 // ───────── Rate limit ─────────
 //
-// Per-IP daily cap. Persistent via Upstash / Vercel KV when configured. The
-// in-memory fallback (correct only per warm instance) is for local development. The IP comes from Vercel-set headers only, so it
+// Per-IP daily cap. Persistent via Upstash Redis when configured. The
+// in-memory fallback (correct only per warm instance) is for local development. The IP comes from the CloudFront-set header only, so it
 // can't be spoofed or rotated by the client (see clientIp in the handler).
 
 const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
@@ -57,7 +57,7 @@ const globalLimiter = redis
 // dev` is a single process on one machine that nobody else can reach. Failing
 // closed there only meant the console was dead locally for anyone without an
 // Upstash database, which is every fresh checkout. Production still refuses.
-const IS_LOCAL_DEV = process.env.NODE_ENV !== 'production' && !process.env.VERCEL
+const IS_LOCAL_DEV = process.env.NODE_ENV !== 'production' && !process.env.AMPLIFY_APP_NAME
 export const RATE_LIMIT_READY = redis !== null || IS_LOCAL_DEV
 if (process.env.ANTHROPIC_API_KEY && redis === null) {
   console[IS_LOCAL_DEV ? 'warn' : 'error'](

@@ -2,8 +2,7 @@
 //
 // Current conditions in Bogotá for the hero caption. Proxied through our own
 // origin on purpose: the browser only ever talks to `self`, so adding this
-// needed no new host in the CSP (`connect-src`) of either vercel.json or
-// next.config.ts.
+// needed no new host in the CSP (`connect-src`) in next.config.ts.
 //
 // Cached for 15 minutes and shared: the answer is identical for every visitor,
 // unlike /api/geo. Open-Meteo needs no key and no attribution header.

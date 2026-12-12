@@ -27,7 +27,7 @@
 /* SITE */
   Last update: 2026
   Standards: HTML5, CSS3, ES2024, TypeScript
-  Built with: Next.js, React, Vercel
+  Built with: Next.js, React, AWS Amplify
   Components: Hero with Conway's Game of Life, animated GitHub stats,
               live Claude console, Warp-style /dev terminal view.
   Languages: English, Español

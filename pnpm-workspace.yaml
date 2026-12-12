@@ -16,3 +16,8 @@ overrides:
 # shape.
 allowBuilds:
   esbuild: true
+  sharp: true
+
+# Flat node_modules: the Amplify Next.js adapter cannot package the proxy's
+# (middleware's) dependencies out of pnpm's symlinked store.
+nodeLinker: hoisted

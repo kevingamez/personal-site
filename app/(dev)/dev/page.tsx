@@ -49,9 +49,9 @@ export const metadata: Metadata = {
   },
 }
 
-// Real commit of the deployment (Vercel sets it at build time). Empty locally,
+// Real commit of the deployment (next.config.ts inlines it at build time). Empty locally,
 // in which case the titlebar shows no build id rather than an invented one.
-const buildId = (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7)
+const buildId = (process.env.BUILD_COMMIT_SHA ?? '').slice(0, 7)
 
 export default async function Page() {
   const devDataJson = serializeDevData(await buildDevData())

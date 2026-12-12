@@ -59,37 +59,29 @@ export default function Page() {
 
         <h2>Vendors and what they receive</h2>
 
-        <h3>Vercel (hosting)</h3>
+        <h3>Amazon Web Services (hosting)</h3>
         <p>
-          Vercel serves every page and runs the <code>/api/*</code> routes, so like any host it sees
-          your IP address and request headers. How long Vercel keeps its request logs is governed by
-          Vercel. Server errors from the routes below are written to those logs. The Strava section
-          calls <code>/api/geo</code>, which reads the country Vercel derives from your IP and
+          AWS Amplify Hosting serves every page and runs the <code>/api/*</code> routes, so like any
+          host it sees your IP address and request headers. How long AWS keeps its request logs is
+          governed by AWS. Server errors from the routes below are written to those logs. The Strava
+          section calls <code>/api/geo</code>, which reads the country AWS derives from your IP and
           returns it to your browser to choose kilometers or miles. That answer is never cached or
           stored.
-        </p>
-
-        <h3>Vercel Analytics + Speed Insights</h3>
-        <p>
-          First-party, cookieless. Records page paths, custom event names (e.g.{' '}
-          <code>section_view</code>, <code>cta_click</code>), Core Web Vitals (LCP, INP, CLS) and
-          country at country level. No persistent identifier. On <code>/dev</code> it also records
-          which file you open and the name of each known terminal command you run. Anything else you
-          type there is recorded only as <code>unknown</code>.
         </p>
 
         <h3>Google Analytics 4</h3>
         <p>
           Runs only when a measurement ID is configured, and runs in cookieless mode:{' '}
           <code>client_storage: &apos;none&apos;</code> stops it writing the usual <code>_ga</code>{' '}
-          identifiers, and GA4 does not log or store IP addresses. It receives the same event names
-          as the list above, plus your page path, referrer, approximate country and device type.
-          Because there is no persistent ID, a return visit is counted as a new one.
+          identifiers, and GA4 does not log or store IP addresses. It receives custom event names
+          (e.g. <code>section_view</code>, <code>cta_click</code>), plus your page path, referrer,
+          approximate country and device type. Because there is no persistent ID, a return visit is
+          counted as a new one.
         </p>
 
         <h3>Upstash (rate limiting)</h3>
         <p>
-          Rate-limit counters live in an Upstash Redis database, keyed by your IP address as Vercel
+          Rate-limit counters live in an Upstash Redis database, keyed by your IP address as AWS
           reports it. It is not hashed. The console&apos;s key expires after its one-day window. The
           other routes (<code>/api/strava</code>, <code>/api/geo</code>, <code>/api/weather</code>,{' '}
           <code>/api/repo</code>) use 10-minute windows, and their keys expire within about 20
@@ -134,7 +126,7 @@ export default function Page() {
         <ul>
           <li>
             <strong>Block analytics.</strong> Browser tracker-blockers such as uBlock Origin
-            commonly block Vercel Analytics and Google Analytics. The site still works fully.
+            commonly block Google Analytics. The site still works fully.
           </li>
           <li>
             <strong>Don&apos;t use the console.</strong> If you don&apos;t type in{' '}

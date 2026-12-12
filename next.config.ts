@@ -1,8 +1,9 @@
+import { execSync } from 'node:child_process'
 import type { NextConfig } from 'next'
 
-// Security headers. Kept in sync with vercel.json (the repo convention is that
-// both carry the same values; vercel.json applies at the edge, these apply
-// whenever Next serves directly, e.g. `next start` and local dev).
+// Security headers. This is the only place they live: Amplify Hosting applies
+// Next's `headers()` at the edge (static files included), and `next start` and
+// local dev apply them directly.
 //
 // CSP note: App Router streams its RSC payload through inline <script> tags,
 // so script-src needs 'unsafe-inline' here (Astro did not). Nonces would
@@ -11,22 +12,22 @@ import type { NextConfig } from 'next'
 // GA4 (gtag.js) is served from googletagmanager.com and beacons to
 // google-analytics.com, hence those hosts in script-src / img-src / connect-src.
 // It only ever loads when NEXT_PUBLIC_GA_ID is set; the hosts are harmless
-// otherwise. Keep this list identical to the one in vercel.json.
+// otherwise.
 //
 // 'unsafe-eval' is added in development ONLY: React's dev build uses eval() to
 // rebuild cross-environment callstacks, and without it the dev server throws
 // "eval() is not supported in this environment". React never calls eval() in
-// production, so the shipped policy stays strict and matches vercel.json.
+// production, so the shipped policy stays strict.
 const isDev = process.env.NODE_ENV === 'development'
 
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://va.vercel-scripts.com https://www.googletagmanager.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com`,
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://api.mapbox.com https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com",
-  "connect-src 'self' https://va.vercel-scripts.com https://vitals.vercel-insights.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com",
+  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://www.googletagmanager.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "frame-ancestors 'none'",
@@ -49,7 +50,20 @@ const SECURITY_HEADERS = [
   { key: 'Content-Security-Policy', value: CSP },
 ]
 
+// The deployed commit, for /dev's titlebar and source viewer. Empty when the
+// build has no git checkout; both callers fall back to `main`.
+function gitCommitSha(): string {
+  try {
+    return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+  } catch {
+    return ''
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: { BUILD_COMMIT_SHA: isDev ? '' : gitCommitSha() },
   // The Astro site used trailing slashes (/es/, /dev/); preserve every URL.
   trailingSlash: true,
   poweredByHeader: false,
@@ -108,6 +122,16 @@ const nextConfig: NextConfig = {
       {
         source: '/page/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
+      // llms.txt files are markdown; the default for .txt would be text/plain.
+      {
+        source: '/:file(llms|llms-full).txt',
+        headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
+      },
+      // The CV PDF changes rarely and is not a media file the rule above covers.
+      {
+        source: '/docs/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
       },
     ]
   },
