@@ -4,6 +4,8 @@
 # Pin the transitive `yaml` (pulled in by lighthouse/stylelint tooling).
 overrides:
   yaml: ^2.8.4
+  # Windows command-injection advisories in <7.1.1, pulled in by eslint and others.
+  cross-spawn: ^7.1.1
 
 # pnpm blocks dependency build scripts by default and, since 10.16, FAILS the
 # install rather than warning when it skips one. esbuild (via tsx) needs its
