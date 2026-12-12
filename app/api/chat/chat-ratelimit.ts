@@ -11,8 +11,9 @@ const GLOBAL_DAILY_LIMIT = 1000
 // ───────── Rate limit ─────────
 //
 // Per-IP daily cap. Persistent via Upstash Redis when configured. The
-// in-memory fallback (correct only per warm instance) is for local development. The IP comes from the CloudFront-set header only, so it
-// can't be spoofed or rotated by the client (see clientIp in the handler).
+// in-memory fallback (correct only per warm instance) is for local development.
+// The IP comes from the CloudFront-set header only, so it can't be spoofed or
+// rotated by the client (see clientIp in src/lib/api-rate-limit.ts).
 
 const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN

@@ -75,8 +75,10 @@ export default function Page() {
           <code>client_storage: &apos;none&apos;</code> stops it writing the usual <code>_ga</code>{' '}
           identifiers, and GA4 does not log or store IP addresses. It receives custom event names
           (e.g. <code>section_view</code>, <code>cta_click</code>), plus your page path, referrer,
-          approximate country and device type. Because there is no persistent ID, a return visit is
-          counted as a new one.
+          approximate country and device type. On <code>/dev</code> it also records which file you
+          open and the name of each known terminal command you run; anything else you type there is
+          recorded only as <code>unknown</code>. Because there is no persistent ID, a return visit
+          is counted as a new one.
         </p>
 
         <h3>Upstash (rate limiting)</h3>

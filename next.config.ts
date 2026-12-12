@@ -63,7 +63,7 @@ function gitCommitSha(): string {
 }
 
 const nextConfig: NextConfig = {
-  env: { BUILD_COMMIT_SHA: isDev ? '' : gitCommitSha() },
+  env: { BUILD_COMMIT_SHA: isDev ? '' : process.env.BUILD_COMMIT_SHA || gitCommitSha() },
   // The Astro site used trailing slashes (/es/, /dev/); preserve every URL.
   trailingSlash: true,
   poweredByHeader: false,
@@ -122,6 +122,11 @@ const nextConfig: NextConfig = {
       {
         source: '/page/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
+      // humans.txt has non-ASCII names; say UTF-8 instead of letting browsers guess.
+      {
+        source: '/humans.txt',
+        headers: [{ key: 'Content-Type', value: 'text/plain; charset=utf-8' }],
       },
       // llms.txt files are markdown; the default for .txt would be text/plain.
       {

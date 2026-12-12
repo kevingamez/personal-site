@@ -2,8 +2,8 @@
 
 // ───────── Origin allowlist ─────────
 
-// The Amplify hosts are the production and preview environment URLs the
-// `aws amplifygen3 deploy` output printed for this app.
+// The Amplify hosts are this app's production and preview leader URLs: stable
+// across deploys, they only change if the Amplify app itself is recreated.
 const ALLOWED_ORIGINS = new Set([
   'https://kevingamez.co',
   'https://www.kevingamez.co',

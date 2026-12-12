@@ -44,7 +44,11 @@ const redis = (() => {
 // Null (local dev, or the header missing) puts the caller in one shared bucket.
 export function clientIp(req: Request): string | null {
   const addr = req.headers.get('cloudfront-viewer-address')
-  if (!addr) return null
+  if (!addr) {
+    // On a deployment this means every visitor shares one bucket: make it loud.
+    if (process.env.AMPLIFY_APP_NAME) console.warn('[rate-limit] no cloudfront-viewer-address')
+    return null
+  }
   const ip = addr.slice(0, addr.lastIndexOf(':')).trim()
   return ip || null
 }

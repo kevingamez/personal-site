@@ -39,7 +39,9 @@ export function createChatStream(
       // streaming. MAX_TURNS bounds tool round-trips so a loop can't run away.
       const tools = [
         {
-          type: 'web_search_20260318',
+          // The basic variant on purpose: _20260318 filters results with model-written
+          // code, narrates those steps and blows through the 512-token reply budget.
+          type: 'web_search_20250305',
           name: 'web_search',
           max_uses: 2,
         } as unknown as Anthropic.Tool,
@@ -61,9 +63,13 @@ export function createChatStream(
           const modelStream = client.messages.stream(
             {
               model: 'claude-sonnet-5-5',
-              max_tokens: 512,
-              // Short chat replies: no reasoning, or it eats the 512-token budget.
-              // The SDK's types predate `between_tools`, hence the cast.
+              // A web_search turn counts its server tool call as output too: on Sonnet
+              // 5.5 one search reply measured 590 tokens and was cut off at 512.
+              max_tokens: 1024,
+              // `between_tools` is Sonnet 5.5's thinking-off mode (`disabled` is a
+              // 400): short replies, and no reasoning eating the reply budget.
+              // shortcut: the installed SDK's types predate it, hence the cast;
+              // drop it when @anthropic-ai/sdk ships the type.
               thinking: { type: 'between_tools' } as unknown as Anthropic.ThinkingConfigParam,
               system: KEVIN_CONTEXT,
               tools,
@@ -84,9 +90,6 @@ export function createChatStream(
               }
             } else if (event.type === 'content_block_start') {
               const block = event.content_block
-              // web_search filters its results through code_execution; that inner
-              // step is not something the console should show as a tool call.
-              if (block.type === 'server_tool_use' && block.name === 'code_execution') continue
               if (block.type === 'tool_use' || block.type === 'server_tool_use') {
                 pending.set(event.index, { name: block.name, json: '' })
               } else if (block.type === 'web_search_tool_result') {
@@ -148,7 +151,11 @@ export function createChatStream(
             continue
           }
 
-          // end_turn / max_tokens / stop_sequence: the reply is complete.
+          // end_turn / max_tokens / stop_sequence / refusal: the reply is over. Log
+          // the odd ones, since a cut-off or refused reply otherwise ends silently.
+          if (final.stop_reason !== 'end_turn') {
+            console.warn('[api/chat] reply ended:', final.stop_reason, final.usage.output_tokens)
+          }
           break
         }
         send({ type: 'done' })

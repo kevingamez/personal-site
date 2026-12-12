@@ -8,7 +8,7 @@
 //     assistant history at MAX_ASSISTANT_CHARS, total conversation capped at
 //     MAX_TOTAL_CHARS, history capped at 8 messages.
 //   - Schema confusion: zod parses the request body and rejects malformed shapes.
-//   - Token cost: max_tokens 512 (was 1024), and we slice history to 8.
+//   - Token cost: max_tokens 1024 (512 cut off web-search replies), and we slice history to 8.
 //   - Bot abuse: per-IP daily rate limit + a global daily backstop, both keyed
 //     in KV/Upstash. If KV is unavailable the endpoint FAILS CLOSED (503) rather
 //     than serving the model without a durable cost ceiling. The body is
