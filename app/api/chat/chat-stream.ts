@@ -39,7 +39,7 @@ export function createChatStream(
       // streaming. MAX_TURNS bounds tool round-trips so a loop can't run away.
       const tools = [
         {
-          type: 'web_search_20250305',
+          type: 'web_search_20260318',
           name: 'web_search',
           max_uses: 2,
         } as unknown as Anthropic.Tool,
@@ -60,8 +60,11 @@ export function createChatStream(
           pending.clear()
           const modelStream = client.messages.stream(
             {
-              model: 'claude-sonnet-4-5',
+              model: 'claude-sonnet-5-5',
               max_tokens: 512,
+              // Short chat replies: no reasoning, or it eats the 512-token budget.
+              // The SDK's types predate `between_tools`, hence the cast.
+              thinking: { type: 'between_tools' } as unknown as Anthropic.ThinkingConfigParam,
               system: KEVIN_CONTEXT,
               tools,
               messages: convo,
@@ -81,6 +84,9 @@ export function createChatStream(
               }
             } else if (event.type === 'content_block_start') {
               const block = event.content_block
+              // web_search filters its results through code_execution; that inner
+              // step is not something the console should show as a tool call.
+              if (block.type === 'server_tool_use' && block.name === 'code_execution') continue
               if (block.type === 'tool_use' || block.type === 'server_tool_use') {
                 pending.set(event.index, { name: block.name, json: '' })
               } else if (block.type === 'web_search_tool_result') {
