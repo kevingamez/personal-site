@@ -37,15 +37,20 @@ const redis = (() => {
   }
 })()
 
-// Resolve the caller from Vercel-controlled headers only. `x-forwarded-for` is
-// appended to by the platform, so its left-most value is whatever the client
-// sent: never key a limiter on it. Same reasoning as clientIp in api/chat.
+// Resolve the caller from the header CloudFront sets on Amplify Hosting.
+// `cloudfront-viewer-address` is written by CloudFront itself ("ip:port", IPv6
+// included) and overwrites anything the client sends. `x-forwarded-for` and
+// `x-real-ip` can carry client-supplied values, so never key a limiter on them.
+// Null (local dev, or the header missing) puts the caller in one shared bucket.
 export function clientIp(req: Request): string | null {
-  const real = req.headers.get('x-real-ip')
-  if (real) return real.trim()
-  const vff = req.headers.get('x-vercel-forwarded-for')
-  if (vff) return vff.split(',')[0].trim()
-  return null
+  const addr = req.headers.get('cloudfront-viewer-address')
+  if (!addr) {
+    // On a deployment this means every visitor shares one bucket: make it loud.
+    if (process.env.AMPLIFY_APP_NAME) console.warn('[rate-limit] no cloudfront-viewer-address')
+    return null
+  }
+  const ip = addr.slice(0, addr.lastIndexOf(':')).trim()
+  return ip || null
 }
 
 export interface RouteLimit {

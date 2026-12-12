@@ -19,7 +19,7 @@ Always run `pnpm check`, `pnpm lint`, `pnpm format:check`, and `pnpm test` befor
 
 ## Architecture Overview
 
-Personal portfolio site built with **Next.js 16 (App Router, React 19)**, deployed on **Vercel**. Bilingual (EN/ES). Vela visual system: paper `#F4F4F2`, ink `#0B0B0C`, violet `#7C5CFF` as the only interactive accent; Inter (Display cut via the variable opsz axis) + JetBrains Mono (Google Fonts).
+Personal portfolio site built with **Next.js 16 (App Router, React 19)**, deployed on **AWS Amplify Hosting**. Bilingual (EN/ES). Vela visual system: paper `#F4F4F2`, ink `#0B0B0C`, violet `#7C5CFF` as the only interactive accent; Inter (Display cut via the variable opsz axis) + JetBrains Mono (Google Fonts).
 
 ### Routing
 
@@ -44,7 +44,7 @@ Per-section files in `src/styles/home/`, aggregated by `index.css` (imported by 
 
 ### Security headers
 
-CSP and friends live in **`vercel.json`** (edge) and **`next.config.ts`** `headers()` - keep both in sync. `script-src` includes `'unsafe-inline'` because the App Router streams its RSC payload through inline scripts. When adding a third-party host, update **both** files.
+CSP and friends live in **`next.config.ts`** `headers()` only; Amplify applies them at the edge. `script-src` includes `'unsafe-inline'` because the App Router streams its RSC payload through inline scripts. When adding a third-party host, update the CSP there.
 
 ### Hydration rules
 
@@ -81,7 +81,7 @@ Every animation must respect `prefers-reduced-motion` (gate rAF loops on the med
 
 ### Things to avoid
 
-- Don't add a new font, analytics, or image host without updating CSP in **both** `vercel.json` and `next.config.ts`.
+- Don't add a new font, analytics, or image host without updating the CSP in `next.config.ts`.
 - Don't commit binary screenshots or build artifacts to the repo root, they belong in `/public` if they ship, otherwise `.gitignore` them.
 - Don't introduce backwards-compatibility shims for visual changes, change the design directly.
 - **Never add decorative vertical accent bars** (`border-left` rails next to stat numbers, cards, or quotes). Numbers and headings stand on their own; hairlines are horizontal, structural, and full-width or nothing.

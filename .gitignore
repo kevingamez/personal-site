@@ -49,3 +49,4 @@ next-env.d.ts
 
 # session archive: the reverted hero-brain work, kept out of git
 brain-archive/
+/.amplify/

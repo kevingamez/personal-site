@@ -16,7 +16,7 @@
 //   STRAVA_CLIENT_ID=12345 STRAVA_CLIENT_SECRET=abc... \
 //     node scripts/strava-token.mjs exchange <code>
 //
-// Then add all three to Vercel (Project -> Settings -> Environment Variables):
+// Then add all three to Amplify (aws amplifygen3 var set <KEY> --secret):
 //   STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN
 //
 // The redirect only matters for this one-time authorize step (the server-side
@@ -67,7 +67,7 @@ if (cmd === 'authorize') {
   })
   const data = await res.json()
   if (!res.ok) die(`Strava error ${res.status}: ${JSON.stringify(data)}`)
-  console.log('\n✓ Success. Set these in Vercel:\n')
+  console.log('\n✓ Success. Set these in Amplify (aws amplifygen3 var set <KEY> --secret):\n')
   console.log(`STRAVA_CLIENT_ID=${clientId}`)
   console.log(`STRAVA_CLIENT_SECRET=${clientSecret}`)
   console.log(`STRAVA_REFRESH_TOKEN=${data.refresh_token}\n`)

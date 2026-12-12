@@ -13,7 +13,7 @@ const OG_IMAGE_ALT =
 // Unset in local dev, which is fine - Next drops the tag entirely.
 //
 // A DNS TXT record verifies the whole kevingamez.co domain (including the
-// Vercel preview subdomains) and survives a redeploy of this file; this meta
+// Amplify preview hosts) and survives a redeploy of this file; this meta
 // tag only verifies the https://kevingamez.co/ URL-prefix property. Either
 // works, and having both is harmless.
 const GSC_TOKEN = process.env.GOOGLE_SITE_VERIFICATION

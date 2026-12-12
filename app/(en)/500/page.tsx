@@ -41,7 +41,7 @@ export default function ErrorPage() {
           </div>
           <div className="ln">
             <span className="nm">3</span>
-            <span className="mute">x-build: static, vercel</span>
+            <span className="mute">x-build: static, amplify</span>
           </div>
         </div>
       </div>

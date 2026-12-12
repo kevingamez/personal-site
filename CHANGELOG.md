@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move hosting from Vercel to AWS Amplify Hosting; drop Vercel Analytics and Speed Insights, so GA4 (cookieless, only when configured) is the only telemetry
+- Chat console on claude-sonnet-5-5 after claude-sonnet-4-5 was retired
 - Strip remaining performative copy: joke terminal output, twee headlines and blurbs, unverified metrics and tech claims, and the three side projects with no public trace
 - Neutralize the coral accent into the ink scale for a monochrome palette; error pages and theme-color follow
 - Remove invented easter-egg content (fake proofs, principles, invariants, bibliography) and rewrite filler copy in plain voice across both locales

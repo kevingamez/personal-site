@@ -6,7 +6,7 @@ The home is what HR and clients see. `/dev` is what other engineers see. Same pe
 
 `/dev` loads this exact repo at build time via `fs.readFileSync`, plus my public GitHub repos via the REST API (cached locally so the build still works when the API rate-limits us). Click a file in the tree and you get a real editor with syntax colors, search (⌘F), undo/redo, multi-cursor, save (⌘S → localStorage). The terminal at the bottom is a tiny shell with `ls`/`cd`/`cat`/`tree`/`mkdir`/etc operating on the in-memory FS.
 
-Statically rendered where it can be, plus three route handlers under `app/api/`. Deploys on Vercel.
+Statically rendered where it can be, plus three route handlers under `app/api/`. Deploys on AWS Amplify Hosting.
 
 ## Table of Contents
 
@@ -71,7 +71,7 @@ Pre-paint logic (the intro-curtain gate) lives in `public/head-init.js`, loaded 
 
 ### API routes
 
-- `app/api/chat`, streams Claude responses for the console. Per-IP daily rate limit backed by Upstash/Vercel KV; **fails closed with 503 if KV is not configured**.
+- `app/api/chat`, streams Claude responses for the console. Per-IP daily rate limit backed by Upstash Redis; **fails closed with 503 if KV is not configured**.
 - `app/api/strava`, live totals for the movement section.
 - `app/api/geo`, coarse visitor locale hints.
 
@@ -102,7 +102,7 @@ public/          images, head-init.js, robots.txt, llms.txt, docs/
 | Add a section                 | component in `src/components/home/` + wire in `HomePage.tsx` |
 | Change section behaviour      | `src/scripts/home/*.ts`                                      |
 | Change styles                 | `src/styles/home/*.css` (aggregated by `index.css`)          |
-| Add a security header or host | **Both** `vercel.json` and `next.config.ts`                  |
+| Add a security header or host | `next.config.ts` `headers()`                                 |
 | Change metadata / OG          | `src/lib/seo.ts` and `src/components/site/JsonLd.tsx`        |
 | Change which files /dev shows | `src/data/dev-files.ts`                                      |
 
@@ -113,7 +113,7 @@ public/          images, head-init.js, robots.txt, llms.txt, docs/
 - **CodeMirror 6** for the /dev editor
 - **Anthropic SDK** for the console, streamed from a route handler
 - **Playwright** smoke tests, **ESLint** (typescript-eslint + jsx-a11y), **Stylelint**, **Prettier**
-- **Vercel** hosting, analytics and speed insights
+- **AWS Amplify Hosting** (Gen 3), configured by `amplify.jsonc`; analytics through GA4
 
 ## Getting Started
 
@@ -158,11 +158,10 @@ Full list in `CLAUDE.md`. Highlights:
 
 ## Deployment
 
-Vercel, from the default branch. Security headers are served twice on purpose: `vercel.json` applies them at the edge, `next.config.ts` `headers()` applies them whenever Next serves directly. Keep the two in sync.
+AWS Amplify Hosting (Gen 3) in `us-east-2`. Build settings live in `amplify.jsonc`, env vars and secrets in Amplify (`aws amplifygen3 var set`), never in the repo. `aws amplifygen3 deploy` ships the working tree to the `preview` environment; production is `--env production`. Security headers come only from `next.config.ts` `headers()`, which Amplify applies at the edge.
 
 ## Known gotchas
 
-- **Two CSP sources.** Adding a font, analytics or image host means editing `vercel.json` **and** `next.config.ts`. Miss one and it breaks only in one serving path.
 - **`script-src` needs `'unsafe-inline'`.** The App Router streams its RSC payload through inline scripts. Nonces would force per-request dynamic rendering.
 - **The chat fails closed.** No KV credentials means every console request returns 503, which is intended, not a bug.
 - **/dev reads real paths.** If you move or rename a file listed in `src/data/dev-files.ts`, the explorer silently drops it (missing reads are swallowed). Update that list when restructuring.

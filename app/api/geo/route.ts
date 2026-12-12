@@ -1,6 +1,6 @@
 // Next.js Route Handler - /api/geo
 //
-// Returns the visitor's ISO-3166 country from Vercel's edge geo headers so the
+// Returns the visitor's ISO-3166 country from the country header CloudFront adds on Amplify Hosting so the
 // client can pick a unit system (metric vs imperial) by *actual location*
 // rather than browser locale - a Colombian on an en-US browser should still see
 // kilometers.
@@ -23,7 +23,7 @@ export async function GET(req: Request): Promise<Response> {
   const limited = await limitRoute(req, 'geo', { limit: 60, window: '10 m' })
   if (limited) return limited
 
-  const raw = req.headers.get('x-vercel-ip-country')
+  const raw = req.headers.get('cloudfront-viewer-country')
   const country = raw && /^[A-Za-z]{2}$/.test(raw) ? raw.toUpperCase() : null
 
   return new Response(JSON.stringify({ country }), {

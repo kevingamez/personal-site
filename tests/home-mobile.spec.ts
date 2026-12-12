@@ -72,6 +72,10 @@ test('the bottom bar is the phone navigation', async ({ page }) => {
 test('every control in the phone navigation is a 44px target', async ({ page }) => {
   await page.goto('/')
   await page.locator('[data-mnav-toggle]').click()
+  // The sheet opens from scale(0.98); measuring mid-transition shrinks every rect.
+  await page
+    .locator('#mnav-sheet')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   const small = await page
     .locator('#mobile-cta a, #mobile-cta button')
     .evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 43.5).length)

@@ -1,7 +1,7 @@
 // Google Analytics 4, loaded lazily and only when NEXT_PUBLIC_GA_ID is set.
 //
 // Every event this site already tracks flows through lib/analytics.ts, which
-// fans out to both sinks (Vercel Analytics and this one). Nothing calls gtag()
+// sends to this sink. Nothing calls gtag()
 // directly - add events to the AnalyticsEvent union there instead.
 //
 // COOKIES: `client_storage: 'none'` is deliberate. /privacy tells visitors this

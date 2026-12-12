@@ -10,17 +10,12 @@ const routes = [
 ]
 
 // Ignore noise that's expected when running against the preview server:
-// - the Vercel analytics script needs real prod hosts to respond, and 404s
-//   on file:// preview / static deploys.
 // - the dev console hits /api/chat which isn't routed by `astro preview`.
 // - missing favicons / og-image variants in dev.
 // We only care about real JS errors from our own code.
 function isThirdPartyResourceError(text: string): boolean {
   return (
     text.includes('Failed to load resource') ||
-    text.includes('vercel-scripts.com') ||
-    text.includes('/_vercel/insights/script.js') ||
-    text.includes('/_vercel/speed-insights/script.js') ||
     text.includes('/api/chat') ||
     text.includes('/api/strava')
   )
@@ -74,7 +69,7 @@ test('500 page returns 500 and renders without console errors', async ({ page })
 
   const response = await page.goto('/500')
   // `astro preview` serves the explicit /500 route as a normal static page (200);
-  // on Vercel, 500.html is the platform error document returned with a 500 status.
+  // a host may return 500.html as its error document with a 500 status.
   expect([200, 500]).toContain(response?.status())
   await expect(page).toHaveTitle(/500|Kevin G[áa]mez/)
   expect(errors, 'console / page errors on /500').toEqual([])

@@ -2,13 +2,21 @@
 
 // ───────── Origin allowlist ─────────
 
-const ALLOWED_ORIGINS = new Set(['https://kevingamez.co', 'https://www.kevingamez.co'])
+// The Amplify hosts are this app's production and preview leader URLs: stable
+// across deploys, they only change if the Amplify app itself is recreated.
+const ALLOWED_ORIGINS = new Set([
+  'https://kevingamez.co',
+  'https://www.kevingamez.co',
+  'https://personal-site-lgys2o.amplify.app',
+  'https://preview-ymux--personal-site-lgys2o.amplify.app',
+])
 
 // `next dev` serves :3000, `pnpm preview` serves :4321. Never accepted on a
 // deployment: there a "localhost" origin is some other program on a visitor's
 // machine driving the endpoint through their browser.
+// Amplify gives server code AMPLIFY_APP_NAME on every deployment, never locally.
 const LOCAL_ORIGINS = new Set(
-  process.env.VERCEL
+  process.env.AMPLIFY_APP_NAME
     ? []
     : [
         'http://localhost:3000',
@@ -18,22 +26,7 @@ const LOCAL_ORIGINS = new Set(
       ]
 )
 
-// Vercel injects the canonical production + branch hostnames at run time; trust
-// those exactly. Other preview deploys of this project are matched by project
-// name AND team scope: `personal-site-…` alone would also match anyone else's
-// Vercel project that happens to start with the same name.
-const VERCEL_ORIGINS = new Set(
-  [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_URL]
-    .filter((h): h is string => Boolean(h))
-    .map((h) => `https://${h}`)
-)
-
-const PREVIEW_ORIGIN_RE =
-  /^https:\/\/personal-site-[a-z0-9-]+-kevin-gamezs-projects-f712bd5c\.vercel\.app$/
-
 export function isOriginAllowed(origin: string | null): boolean {
   if (!origin) return false
-  if (ALLOWED_ORIGINS.has(origin) || LOCAL_ORIGINS.has(origin)) return true
-  if (VERCEL_ORIGINS.has(origin)) return true
-  return PREVIEW_ORIGIN_RE.test(origin)
+  return ALLOWED_ORIGINS.has(origin) || LOCAL_ORIGINS.has(origin)
 }

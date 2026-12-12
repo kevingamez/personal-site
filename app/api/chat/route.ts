@@ -8,7 +8,7 @@
 //     assistant history at MAX_ASSISTANT_CHARS, total conversation capped at
 //     MAX_TOTAL_CHARS, history capped at 8 messages.
 //   - Schema confusion: zod parses the request body and rejects malformed shapes.
-//   - Token cost: max_tokens 512 (was 1024), and we slice history to 8.
+//   - Token cost: max_tokens 1024 (512 cut off web-search replies), and we slice history to 8.
 //   - Bot abuse: per-IP daily rate limit + a global daily backstop, both keyed
 //     in KV/Upstash. If KV is unavailable the endpoint FAILS CLOSED (503) rather
 //     than serving the model without a durable cost ceiling. The body is
@@ -19,6 +19,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 
 import { isOriginAllowed } from './chat-origin'
+import { clientIp } from '@/lib/api-rate-limit'
 import { DAILY_LIMIT, RATE_LIMIT_READY, checkGlobalLimit, checkRateLimit } from './chat-ratelimit'
 import { ChatBodySchema, MAX_BODY_BYTES, MAX_HISTORY, MAX_TOTAL_CHARS } from './chat-schema'
 import { createChatStream } from './chat-stream'
@@ -35,18 +36,6 @@ function jsonError(status: number, error: string, message: string): Response {
 }
 
 // ───────── Handler ─────────
-
-// Resolve the client IP from Vercel-controlled headers only. `x-forwarded-for`
-// is appended-to by the platform, so its left-most value is whatever the client
-// sent - never trust it for rate-limit keys. `x-real-ip` / `x-vercel-forwarded-for`
-// are set by Vercel's proxy and overwrite anything the client supplies.
-function clientIp(req: Request): string | null {
-  const real = req.headers.get('x-real-ip')
-  if (real) return real.trim()
-  const vff = req.headers.get('x-vercel-forwarded-for')
-  if (vff) return vff.split(',')[0].trim()
-  return null
-}
 
 export async function POST(req: Request): Promise<Response> {
   // (Method gating: only POST is exported, so Next serves 405 for other verbs.)
